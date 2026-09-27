@@ -502,7 +502,8 @@ import { empresa } from '../lib/empresa';
         mensagem
       ].join('\n');
 
-      const url = `https://wa.me/${whatsappBase}?text=${encodeURIComponent(texto)}`;
+      const textoFinal = window.gflTextoWhatsapp ? window.gflTextoWhatsapp(texto) : texto;
+      const url = `https://wa.me/${whatsappBase}?text=${encodeURIComponent(textoFinal)}`;
       // ⚠️ Só a ORIGEM vai no evento: nada do que o cliente digitou.
       // Conversão (só existe com a medição ligada). Nunca segura: é
       // registrada e o WhatsApp abre na mesma hora, com ou sem ela.

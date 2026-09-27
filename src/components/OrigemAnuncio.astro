@@ -1,0 +1,108 @@
+---
+// ORIGEM "ANÚNCIO" NAS MENSAGENS DE WHATSAPP
+//
+// O Google Ads conta o CLIQUE no botão, não a mensagem. Para o CRM saber quais
+// conversas vieram do anúncio, a mensagem que o site pré-preenche ganha no fim
+// um código curto quando a pessoa chegou por um anúncio: " (ref. G)".
+//
+// Incluído UMA vez no BaseLayout, no <head>, antes de qualquer botão.
+//
+//   1. Ao abrir a página, se a URL tem gclid, gbraid, wbraid ou
+//      utm_source=google com utm_medium=cpc, marca a visita como "anúncio":
+//      sessionStorage (esta aba) e localStorage com validade de 7 dias (para
+//      quem volta depois pelo Google orgânico ou digitando o endereço).
+//   2. Todo link wa.me da página recebe o código no fim do texto: reescrito no
+//      carregamento e de novo no clique (fase de captura, antes da medição ler
+//      o href). Links sem anúncio ficam exatamente como são.
+//   3. window.gflTextoWhatsapp(texto) devolve o texto com o código, para os
+//      dois pontos que montam a URL por script (bloco PMOC e formulário de
+//      contato).
+//
+// ⚠️ Não depende da medição nem do aceite de cookies: nada sai do navegador.
+// A marca fica só no aparelho da pessoa e só aparece no texto que ela mesma
+// escolhe enviar. Qualquer erro aqui deixa o link como está.
+const CODIGO = ' (ref. G)';
+const VALIDADE_DIAS = 7;
+---
+
+<script is:inline define:vars={{ codigo: CODIGO, validadeDias: VALIDADE_DIAS }}>
+  (function () {
+    var CHAVE_SESSAO = 'gfl-origem';
+    var CHAVE_LOCAL = 'gfl-origem-anuncio-ate';
+
+    function veioDoAnuncio() {
+      try {
+        var p = new URLSearchParams(location.search);
+        if (p.get('gclid') || p.get('gbraid') || p.get('wbraid')) return true;
+        var fonte = (p.get('utm_source') || '').toLowerCase();
+        var meio = (p.get('utm_medium') || '').toLowerCase();
+        return fonte === 'google' && meio === 'cpc';
+      } catch (e) { return false; }
+    }
+
+    if (veioDoAnuncio()) {
+      try { sessionStorage.setItem(CHAVE_SESSAO, 'anuncio'); } catch (e) {}
+      try {
+        localStorage.setItem(CHAVE_LOCAL, String(Date.now() + validadeDias * 86400000));
+      } catch (e) {}
+    }
+
+    function ehAnuncio() {
+      try { if (sessionStorage.getItem(CHAVE_SESSAO) === 'anuncio') return true; } catch (e) {}
+      try {
+        var ate = Number(localStorage.getItem(CHAVE_LOCAL) || 0);
+        if (ate > Date.now()) return true;
+        if (ate) localStorage.removeItem(CHAVE_LOCAL);
+      } catch (e) {}
+      return false;
+    }
+
+    function comCodigo(texto) {
+      texto = String(texto || '');
+      if (!ehAnuncio()) return texto;
+      if (texto.slice(-codigo.length) === codigo) return texto;
+      return texto + codigo;
+    }
+    window.gflTextoWhatsapp = comCodigo;
+
+    // Reescreve o ?text= de um link wa.me. Mantém o resto da URL intacto.
+    function marcarLink(a) {
+      try {
+        if (!ehAnuncio()) return;
+        var href = a.getAttribute('href') || '';
+        if (!/^https?:\/\/wa\.me\//i.test(href)) return;
+        var partes = href.split('#');
+        var base = partes[0];
+        var m = base.match(/([?&])text=([^&]*)/);
+        if (m) {
+          var atual = decodeURIComponent(m[2].replace(/\+/g, ' '));
+          var novo = comCodigo(atual);
+          if (novo === atual) return;
+          base = base.replace(m[0], m[1] + 'text=' + encodeURIComponent(novo));
+        } else {
+          base += (base.indexOf('?') === -1 ? '?' : '&') + 'text=' + encodeURIComponent(codigo.trim());
+        }
+        partes[0] = base;
+        a.setAttribute('href', partes.join('#'));
+      } catch (e) {}
+    }
+
+    function marcarTodos() {
+      if (!ehAnuncio()) return;
+      var links = document.querySelectorAll('a[href*="wa.me/"]');
+      for (var i = 0; i < links.length; i++) marcarLink(links[i]);
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', marcarTodos);
+    } else {
+      marcarTodos();
+    }
+
+    // Captura: roda antes da medição (que ouve na fase de bolha) ler o href.
+    document.addEventListener('click', function (ev) {
+      var a = ev.target && ev.target.closest ? ev.target.closest('a[href*="wa.me/"]') : null;
+      if (a) marcarLink(a);
+    }, true);
+  })();
+</script>
