@@ -71,7 +71,7 @@ const anosExperiencia = anoAtual - anoFundacao;
         </div>
         <div class="text-center">
           <div class="text-4xl md:text-6xl font-bold text-gfl-midea tracking-tight">
-            {empresa.google.rating}
+            {empresa.google.rating.toLocaleString('pt-BR')}
           </div>
           <div
             class="text-xs md:text-sm text-gfl-text-muted mt-2 uppercase tracking-wider font-semibold"
@@ -164,6 +164,21 @@ const anosExperiencia = anoAtual - anoFundacao;
 
             <div data-reveal data-delay="400" class="relative">
               <div
+                class="absolute -left-[41px] w-5 h-5 rounded-full bg-gfl-midea ring-4 ring-white"
+              >
+              </div>
+              <div class="text-xs font-bold text-gfl-midea tracking-widest uppercase mb-1.5">
+                2026 · Prêmio Midea Carrier
+              </div>
+              <h3 class="text-xl font-bold text-gfl-text mb-2">Melhores Práticas na Rede</h3>
+              <p class="text-gfl-text-muted leading-relaxed text-sm">
+                Premiada pela Midea Carrier em Melhores Práticas na Rede: Triagem e POTAT, na
+                Convenção Nacional Juntos 2026.
+              </p>
+            </div>
+
+            <div data-reveal data-delay="400" class="relative">
+              <div
                 class="absolute -left-[41px] w-5 h-5 rounded-full bg-gfl-midea ring-4 ring-white animate-pulse"
               >
               </div>
@@ -175,7 +190,7 @@ const anosExperiencia = anoAtual - anoFundacao;
               </h3>
               <p class="text-gfl-text-muted leading-relaxed text-sm">
                 Atendemos residências, empresas, indústrias, hospitais e hotéis em todo o Vale do
-                Paraíba e Região de Campinas, com {empresa.google.reviewCount}+ avaliações 4,7★ no
+                Paraíba e Região de Campinas, com {empresa.google.reviewCount}+ avaliações 4,8★ no
                 Google.
               </p>
             </div>

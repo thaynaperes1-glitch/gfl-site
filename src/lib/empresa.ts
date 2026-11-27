@@ -91,8 +91,8 @@ export const empresa = {
     facebook: 'https://facebook.com/gflrefrigeracao'
   },
   google: {
-    rating: 4.7,
-    reviewCount: 189
+    rating: 4.8,
+    reviewCount: 415
   },
   geo: {
     latitude: -23.255396550336005,
